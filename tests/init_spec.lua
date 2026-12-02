@@ -12,3 +12,32 @@ describe("floating-note", function()
     assert.is_function(floating_note.toggle_note)
   end)
 end)
+
+describe("setup", function()
+  local notify = vim.notify
+  local messages
+
+  before_each(function()
+    messages = {}
+    vim.notify = function(msg, level)
+      table.insert(messages, { msg = msg, level = level })
+    end
+  end)
+
+  after_each(function()
+    vim.notify = notify
+    require("floating-note.config").reset()
+  end)
+
+  it("succeeds with no arguments", function()
+    floating_note.setup()
+    assert.are.same({}, messages)
+  end)
+
+  it("reports invalid input with an error notification naming the note", function()
+    floating_note.setup({ notes = { todo = { path = 1 } } })
+    assert.are.equal(1, #messages)
+    assert.are.equal(vim.log.levels.ERROR, messages[1].level)
+    assert.matches('"todo"', messages[1].msg)
+  end)
+end)

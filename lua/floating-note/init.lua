@@ -14,7 +14,18 @@ local function get_title()
   return string.format("/tmp/floating-note_%s.md", fmtdate)
 end
 
-M.setup = function()
+local config = require("floating-note.config")
+
+---Validate and store the configuration, replacing any earlier one.
+---Invalid input is reported with `vim.notify` and leaves the previous
+---configuration in place.
+---@param opts? floating-note.Opts
+M.setup = function(opts)
+  local ok, err = pcall(config.set, opts)
+  if not ok then
+    vim.notify(tostring(err), vim.log.levels.ERROR)
+    return
+  end
   vim.keymap.set("n", "<leader>o", function()
     local memodir = get_title()
     M.toggle_note(memodir, {

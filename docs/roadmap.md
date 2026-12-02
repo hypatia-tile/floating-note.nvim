@@ -71,7 +71,7 @@ Done when:
 
 ### Step 2: `config` module and `setup(opts)`
 
-- [ ] Step 2 done
+- [x] Step 2 done
 
 Introduce the data model without touching window or buffer behaviour yet.
 

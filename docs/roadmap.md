@@ -1,8 +1,14 @@
 # Roadmap
 
 Rework floating-note.nvim from a single hardcoded diary float into a small,
-configurable plugin for multiple named notes. The implementation and its tests
-are written by hand; each step ends with the plugin in a working state.
+configurable plugin for multiple named notes. Each step ends with the plugin
+in a working state.
+
+Step 1 was written by hand by the owner as a learning project. From Step 2
+on, the owner handed the implementation over to the agent: the agent writes
+the code and tests, commits each step on `rework`, and ticks its checkbox
+when `make test` passes. The owner still decides when `rework` is merged
+into `main`.
 
 ## Design decisions
 
@@ -50,7 +56,7 @@ midnight) counts as "a different note".
 
 ### Step 1: Test harness
 
-- [ ] Step 1 done
+- [x] Step 1 done
 
 Get one trivial test running before any behaviour changes.
 
@@ -65,7 +71,7 @@ Done when:
 
 ### Step 2: `config` module and `setup(opts)`
 
-- [ ] Step 2 done
+- [x] Step 2 done
 
 Introduce the data model without touching window or buffer behaviour yet.
 
@@ -84,7 +90,7 @@ Done when:
 
 ### Step 3: `buffer` module
 
-- [ ] Step 3 done
+- [x] Step 3 done
 
 Replace the two-branch buffer creation with one path.
 
@@ -104,7 +110,7 @@ Done when:
 
 ### Step 4: `float` module and `toggle(name)`
 
-- [ ] Step 4 done
+- [x] Step 4 done
 
 The core behaviour change: one owned float instead of scanning windows.
 
@@ -125,7 +131,7 @@ Done when:
 
 ### Step 5: Autosave
 
-- [ ] Step 5 done
+- [x] Step 5 done
 
 Done when:
 
@@ -141,7 +147,7 @@ Done when:
 
 ### Step 6: Layout and appearance
 
-- [ ] Step 6 done
+- [x] Step 6 done
 
 Done when:
 
@@ -160,7 +166,7 @@ Done when:
 
 ### Step 7: Keymaps, command and `presets.diary`
 
-- [ ] Step 7 done
+- [x] Step 7 done
 
 Done when:
 
@@ -172,12 +178,16 @@ Done when:
 - `presets.diary` resolves to `$NVIM_FLOATING_MEMO_DIR/diary/YYYY-MM-DD.md`
   and is the only place that reads the environment variable or the date. Its
   behaviour when the variable is unset is decided and documented in this step.
+  Decided: when the variable is unset or empty, the diary goes to
+  `stdpath("data")/floating-note/diary/`, so notes persist instead of
+  landing in `/tmp`. The old requirement that `diary/` already exist is
+  dropped; parent directories are created on first write.
 - Specs cover mapping creation and cleanup, command dispatch and completion,
   and the preset's path for a fixed date.
 
 ### Step 8: Documentation
 
-- [ ] Step 8 done
+- [x] Step 8 done
 
 Done when:
 
@@ -190,7 +200,7 @@ Done when:
 
 ### Step 9: Continuous integration
 
-- [ ] Step 9 done
+- [x] Step 9 done
 
 Done when:
 

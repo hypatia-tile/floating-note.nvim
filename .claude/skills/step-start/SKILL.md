@@ -5,6 +5,11 @@ description: Start the next step of the floating-note.nvim rework. Finds the fir
 
 # Starting a step
 
+> **Superseded from Step 2 on.** The owner handed the implementation over
+> to the agent (see the introduction of `docs/roadmap.md`). The contract
+> below describes how Step 1 was run and applies again only if the owner
+> takes the work back.
+
 The owner writes this plugin's code and tests by hand. Starting a step means
 handing over a clear target, not a solution.
 
@@ -16,7 +21,9 @@ handing over a clear target, not a solution.
 - **The agent never edits `lua/` or `tests/`.**
 - **The agent writes documents only** — `docs/roadmap.md`, these skills, issue
   and comment text — and commits them only when the owner asks. Ask before
-  every push.
+  every push. The one exception is a progress update to `docs/roadmap.md`
+  (ticking a step's checkbox), which the agent commits and pushes on
+  `rework` without asking.
 - **All step work lands on the `rework` branch.** `main` keeps the old
   behaviour until Step 8 is declared done, because the owner uses the plugin
   daily from `main` and Step 4 removes the API their configuration calls.

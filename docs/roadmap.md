@@ -110,7 +110,7 @@ Done when:
 
 ### Step 4: `float` module and `toggle(name)`
 
-- [ ] Step 4 done
+- [x] Step 4 done
 
 The core behaviour change: one owned float instead of scanning windows.
 

@@ -1,38 +1,45 @@
+local config = require("floating-note.config")
+local buffer = require("floating-note.buffer")
+local float = require("floating-note.float")
+
 local M = {}
 
-M.toggle_note = require("floating-note.control.control").toggle_note
-
-local function get_title()
-  local memodir = vim.env.NVIM_FLOATING_MEMO_DIR
-  local fmtdate = os.date("%Y-%m-%d")
-  if not (memodir == nil or memodir == "") then
-    local diary_dir = vim.env.NVIM_FLOATING_MEMO_DIR .. "/diary"
-    if vim.fn.isdirectory(diary_dir) == 1 then
-      return string.format("%s/%s.md", diary_dir, fmtdate)
-    end
-  end
-  return string.format("/tmp/floating-note_%s.md", fmtdate)
+local function notify_error(msg)
+  vim.notify(msg, vim.log.levels.ERROR)
 end
 
-local config = require("floating-note.config")
+---Toggle the note `name` in the plugin's float.
+---@param name string
+function M.toggle(name)
+  if not config.note(name) then
+    local names = config.names()
+    local defined = #names > 0 and table.concat(names, ", ") or "none"
+    notify_error(string.format("floating-note: unknown note %q (defined: %s)", tostring(name), defined))
+    return
+  end
+  local path, err = config.resolve_path(name)
+  if not path then
+    notify_error(err)
+    return
+  end
+  float.toggle(buffer.get(path), config.window(name), config.title(name))
+end
+
+---Close the float. A no-op when it is not open.
+function M.close()
+  float.close()
+end
 
 ---Validate and store the configuration, replacing any earlier one.
 ---Invalid input is reported with `vim.notify` and leaves the previous
 ---configuration in place.
 ---@param opts? floating-note.Opts
-M.setup = function(opts)
+function M.setup(opts)
   local ok, err = pcall(config.set, opts)
   if not ok then
-    vim.notify(tostring(err), vim.log.levels.ERROR)
+    notify_error(tostring(err))
     return
   end
-  vim.keymap.set("n", "<leader>o", function()
-    local memodir = get_title()
-    M.toggle_note(memodir, {
-      border = "rounded",
-      title = "Floating Note",
-    })
-  end, { noremap = true, silent = true, desc = "Toggle Floating-note" })
 end
 
 return M

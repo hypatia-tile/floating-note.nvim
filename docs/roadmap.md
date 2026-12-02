@@ -166,7 +166,7 @@ Done when:
 
 ### Step 7: Keymaps, command and `presets.diary`
 
-- [ ] Step 7 done
+- [x] Step 7 done
 
 Done when:
 
@@ -178,6 +178,10 @@ Done when:
 - `presets.diary` resolves to `$NVIM_FLOATING_MEMO_DIR/diary/YYYY-MM-DD.md`
   and is the only place that reads the environment variable or the date. Its
   behaviour when the variable is unset is decided and documented in this step.
+  Decided: when the variable is unset or empty, the diary goes to
+  `stdpath("data")/floating-note/diary/`, so notes persist instead of
+  landing in `/tmp`. The old requirement that `diary/` already exist is
+  dropped; parent directories are created on first write.
 - Specs cover mapping creation and cleanup, command dispatch and completion,
   and the preset's path for a fixed date.
 

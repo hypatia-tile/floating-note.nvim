@@ -131,7 +131,7 @@ Done when:
 
 ### Step 5: Autosave
 
-- [ ] Step 5 done
+- [x] Step 5 done
 
 Done when:
 

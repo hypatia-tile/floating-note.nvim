@@ -30,6 +30,67 @@ function M.close()
   float.close()
 end
 
+---@type integer|nil
+local augroup = nil
+
+---Save every note buffer the float has shown.
+local function save_all()
+  for _, buf in ipairs(float.shown_bufs()) do
+    buffer.save(buf)
+  end
+end
+
+---(Re)create the plugin's autocmds. All of them live in one augroup that
+---is cleared first, so repeated setup() calls leave no stale handlers.
+local function create_autocmds()
+  augroup = vim.api.nvim_create_augroup("floating-note", { clear = true })
+  float.on_swap_out = nil
+
+  vim.api.nvim_create_autocmd("VimResized", {
+    group = augroup,
+    desc = "floating-note: resize the float",
+    callback = function()
+      float.resize()
+    end,
+  })
+
+  if not config.autosave() then
+    return
+  end
+
+  float.on_swap_out = buffer.save
+
+  vim.api.nvim_create_autocmd("WinLeave", {
+    group = augroup,
+    desc = "floating-note: save the note when focus leaves the float",
+    callback = function()
+      local win = float.win()
+      if win and vim.api.nvim_get_current_win() == win then
+        buffer.save(vim.api.nvim_win_get_buf(win))
+      end
+    end,
+  })
+
+  vim.api.nvim_create_autocmd("WinClosed", {
+    group = augroup,
+    desc = "floating-note: save the note when the float closes",
+    callback = function(args)
+      local win = float.win()
+      if win and tonumber(args.match) == win then
+        buffer.save(vim.api.nvim_win_get_buf(win))
+      end
+    end,
+  })
+
+  -- QuitPre runs before Neovim refuses to quit over modified buffers, so
+  -- :qa succeeds; VimLeavePre covers every other way of exiting.
+  vim.api.nvim_create_autocmd({ "QuitPre", "VimLeavePre" }, {
+    group = augroup,
+    desc = "floating-note: save notes when Neovim exits",
+    callback = save_all,
+  })
+end
+
 ---Validate and store the configuration, replacing any earlier one.
 ---Invalid input is reported with `vim.notify` and leaves the previous
 ---configuration in place.
@@ -40,6 +101,7 @@ function M.setup(opts)
     notify_error(tostring(err))
     return
   end
+  create_autocmds()
 end
 
 return M

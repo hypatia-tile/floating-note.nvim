@@ -200,7 +200,7 @@ Done when:
 
 ### Step 9: Continuous integration
 
-- [ ] Step 9 done
+- [x] Step 9 done
 
 Done when:
 

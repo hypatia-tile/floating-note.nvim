@@ -4,62 +4,54 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-floating-note.nvim is a Neovim plugin for creating persistent floating notes. It provides a toggle-able floating window that persists notes to disk, with support for daily diary entries.
+floating-note.nvim is a Neovim plugin (0.10 or later) for named notes shown
+in one floating window. Each note is a real file buffer; the user defines
+notes in `setup({ notes = ... })`. `README.md` is the user-facing reference
+for options and behaviour; `docs/roadmap.md` holds the design decisions.
 
-## Architecture
+## Modules
 
-The plugin follows a modular architecture with separation of concerns across the `control` module:
+All modules live flat under `lua/floating-note/`. Only `config` and `float`
+hold state.
 
-### Core Components
+- **init.lua** — public surface: `setup(opts)`, `toggle(name)`, `close()`,
+  `presets`. `setup()` validates through `config`, then recreates the
+  keymaps, the `:FloatingNote` command and the `floating-note` augroup
+  (`VimResized`, and the autosave handlers when `autosave` is on).
+- **config.lua** — state: the validated configuration. Validation errors
+  name the offending note; `set()` keeps the previous configuration on bad
+  input. `window(name)` merges built-in defaults, top-level `window` and the
+  note's `window` (`wo` key by key, lists replaced). `resolve_path(name)`
+  evaluates a function path, expands `~` and makes the path absolute.
+- **buffer.lua** — `get(path)` returns the file buffer for an exact path
+  (symlinks in the directory resolved first, as Neovim does for buffer
+  names); `save(buf)` writes only modified buffers, creates parent
+  directories, and reports failures with `vim.notify`.
+- **float.lua** — state: the plugin's single float, tracked by window id,
+  and the buffers it has shown. `toggle(buf, window, title)` implements the
+  toggle table in `README.md`. Window options are set with
+  `scope = "local"` so they do not leak.
+- **layout.lua** — `compute(size, editor, border)`, a pure function with no
+  `vim.api` calls.
+- **presets.lua** — `presets.diary`; the only code that reads
+  `NVIM_FLOATING_MEMO_DIR` or the date.
 
-1. **init.lua** (lua/floating-note/init.lua) - Plugin entry point
-   - Exports `setup()` function for initialization
-   - Configures default keymapping (`<leader>o`)
-   - Determines note file path based on `NVIM_FLOATING_MEMO_DIR` environment variable
-   - Falls back to `/tmp/floating-note_YYYY-MM-DD.md` if env var not set
-   - Checks for `diary/` subdirectory to store daily notes
+## Design decisions that hold
 
-2. **control.lua** (lua/floating-note/control/control.lua) - Main controller
-   - Implements `toggle_note(name, opts)` - core toggle functionality
-   - Coordinates between buffer and window modules
-   - Handles window focus and close logic
-
-3. **buf.lua** (lua/floating-note/control/buf.lua) - Buffer management
-   - `get_or_create_buf(name)` - Creates or retrieves named buffers
-   - Handles file-backed buffers if writable, otherwise creates scratch buffers
-   - Sets buffer options: `bufhidden=hide`, `swapfile=false`
-
-4. **window.lua** (lua/floating-note/control/window.lua) - Window management
-   - `get_or_open_float(buf, opts)` - Returns existing floating window or creates new one
-   - **Important**: Only reuses windows that are floating (`config.relative ~= ""`)
-   - Creates centered floating windows with configurable borders and titles
-
-5. **layout.lua** (lua/floating-note/control/layout.lua) - Layout calculations
-   - `layout(opts)` - Calculates window dimensions and position
-   - Supports both ratio (0 < x < 1) and absolute (x >= 1) sizing
-   - Defaults to 80% of editor dimensions, centered
-
-### Key Design Patterns
-
-- **Window Reuse**: The plugin searches for existing floating windows displaying the same buffer and reuses them (window.lua:14-22)
-- **File-backed buffers**: Uses real file buffers when path is writable, enabling persistence
-- **Toggle behavior**: Current window == floating note window → close; otherwise → focus
-
-## Environment Configuration
-
-- `NVIM_FLOATING_MEMO_DIR` - Base directory for notes
-  - If set and contains `diary/` subdirectory, daily notes are stored as `diary/YYYY-MM-DD.md`
-  - Otherwise falls back to `/tmp/floating-note_YYYY-MM-DD.md`
+- No defaults: a bare `setup()` defines no notes and no keymaps.
+- One shared float; toggling another note swaps the buffer in place. The
+  plugin never adopts a float it did not create.
+- Notes are always file buffers; there is no scratch fallback.
+- No `plugin/` directory and no keymaps inside the float.
 
 ## Testing
 
-No test framework is currently configured.
+```sh
+make test
+```
 
-## Development Workflow
-
-This is a simple Lua plugin with no build steps. To develop:
-
-1. Make changes to Lua files in `lua/floating-note/`
-2. Source the plugin in Neovim: `:luafile lua/floating-note/init.lua`
-3. Test manually with `:lua require('floating-note').setup()` then `<leader>o`
-4. For file-backed persistence, set `NVIM_FLOATING_MEMO_DIR` and create a `diary/` subdirectory
+Runs the plenary busted specs in `tests/` in headless Neovim. XDG
+directories point under `.tests/`, so the user's configuration is not
+loaded. `tests/helpers.lua` has shared helpers (temp directories, capturing
+`vim.notify`, resetting editor state between specs). CI runs the same
+command on Neovim 0.10 and nightly.

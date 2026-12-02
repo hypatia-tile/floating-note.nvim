@@ -187,7 +187,7 @@ Done when:
 
 ### Step 8: Documentation
 
-- [ ] Step 8 done
+- [x] Step 8 done
 
 Done when:
 

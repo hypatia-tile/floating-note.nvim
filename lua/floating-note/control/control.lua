@@ -1,6 +1,6 @@
 local M = {}
 
-local buf_control = require("floating-note.control.buf")
+local buffer = require("floating-note.buffer")
 local win_control = require("floating-note.control.window")
 
 local function close_note(win)
@@ -14,7 +14,7 @@ end
 ---@param opts table|nil options for the floating window
 ---@return nil
 function M.toggle_note(name, opts)
-  local buf = buf_control.get_or_create_buf(name)
+  local buf = buffer.get(vim.fn.fnamemodify(name, ":p"))
   local win = win_control.get_or_open_float(buf, opts)
   local curr_win = vim.api.nvim_get_current_win()
   if curr_win == win then

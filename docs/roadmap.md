@@ -90,7 +90,7 @@ Done when:
 
 ### Step 3: `buffer` module
 
-- [ ] Step 3 done
+- [x] Step 3 done
 
 Replace the two-branch buffer creation with one path.
 

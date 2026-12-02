@@ -5,6 +5,11 @@ description: Start the next step of the floating-note.nvim rework. Finds the fir
 
 # Starting a step
 
+> **Superseded from Step 2 on.** The owner handed the implementation over
+> to the agent (see the introduction of `docs/roadmap.md`). The contract
+> below describes how Step 1 was run and applies again only if the owner
+> takes the work back.
+
 The owner writes this plugin's code and tests by hand. Starting a step means
 handing over a clear target, not a solution.
 

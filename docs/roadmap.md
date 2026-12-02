@@ -1,8 +1,14 @@
 # Roadmap
 
 Rework floating-note.nvim from a single hardcoded diary float into a small,
-configurable plugin for multiple named notes. The implementation and its tests
-are written by hand; each step ends with the plugin in a working state.
+configurable plugin for multiple named notes. Each step ends with the plugin
+in a working state.
+
+Step 1 was written by hand by the owner as a learning project. From Step 2
+on, the owner handed the implementation over to the agent: the agent writes
+the code and tests, commits each step on `rework`, and ticks its checkbox
+when `make test` passes. The owner still decides when `rework` is merged
+into `main`.
 
 ## Design decisions
 

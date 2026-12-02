@@ -5,6 +5,11 @@ description: Review a pushed commit of the floating-note.nvim rework against its
 
 # Reviewing a step
 
+> **Superseded from Step 2 on.** The owner handed the implementation over
+> to the agent (see the introduction of `docs/roadmap.md`). The contract
+> below describes how Step 1 was run and applies again only if the owner
+> takes the work back.
+
 The review supplies the evidence; the owner makes the call. Criteria cannot
 capture whether a name feels right or the tests feel sufficient, and only the
 person who wrote the code can judge that.

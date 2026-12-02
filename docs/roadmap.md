@@ -147,7 +147,7 @@ Done when:
 
 ### Step 6: Layout and appearance
 
-- [ ] Step 6 done
+- [x] Step 6 done
 
 Done when:
 
